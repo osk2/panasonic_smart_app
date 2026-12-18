@@ -598,9 +598,17 @@ class PanasonicWashingModeSensor(PanasonicBaseEntity, SensorEntity):
         raw_mode_list = list(
             filter(lambda c: c["CommandType"] == "0x54", self.commands)
         )[0]["Parameters"]
-        _current_mode = list(
-            filter(lambda m: m[1] == int(mode), raw_mode_list)
-        )[0][0]
+        if int(mode) == 0:
+            _LOGGER.debug(f"[{self.label}] state: 待機")
+            return "待機"
+        _matched = [m for m in raw_mode_list if m[1] == int(mode)]
+        if not _matched:
+            _LOGGER.warning(
+                f"[{self.label}] unknown mode value {mode}, "
+                f"known: {raw_mode_list}"
+            )
+            return f"未知模式 ({mode})"
+        _current_mode = _matched[0][0]
         _LOGGER.debug(f"[{self.label}] state: {_current_mode}")
         return _current_mode
 
